@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Manage Assignments | SMS{% endblock %}
+{% block heading %}Manage Assignments{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Assignment Upload Form (only for Teachers) -->
+    {% if form %}
+    <div class="col-md-4">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Post New Assignment</h5>
+            <form action="{% url 'manage_assignments' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 rounded-pill mt-3"><i class="bi bi-cloud-arrow-up"></i> Upload & Notify Students</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Assignments List -->
+    <div class="col-md-{% if form %}8{% else %}12{% endif %}">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Active Assignments List</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Title</th>
+                            <th>Issued By</th>
+                            <th>Due Date</th>
+                            <th>File</th>
+                            <th>Submissions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if assignments %}
+                            {% for assign in assignments %}
+                                <tr>
+                                    <td><strong>{{ assign.subject.title }}</strong></td>
+                                    <td><strong class="text-dark">{{ assign.title }}</strong></td>
+                                    <td>{{ assign.teacher.name }}</td>
+                                    <td><span class="text-danger fw-semibold"><i class="bi bi-clock"></i> {{ assign.due_date|date:"M d, Y h:i A" }}</span></td>
+                                    <td>
+                                        {% if assign.file %}
+                                            <a href="{{ assign.file.url }}" class="btn btn-sm btn-outline-info rounded-pill px-2" download><i class="bi bi-download"></i> Doc</a>
+                                        {% else %}
+                                            <span class="text-muted small">No file</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if request.user.teacher %}
+                                            <a href="{% url 'view_submissions' assign.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                <i class="bi bi-eye"></i> View ({{ assign.submissions.count }})
+                                            </a>
+                                        {% else %}
+                                            <span class="badge bg-secondary rounded-pill">{{ assign.submissions.count }} submitted</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">No assignments uploaded yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

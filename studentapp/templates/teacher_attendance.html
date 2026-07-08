@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance | SMS{% endblock %}
+{% block heading %}Mark Student Attendance{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Filters to select subject and date -->
+    <div class="col-12">
+        <div class="premium-card">
+            <form method="GET" action="{% url 'teacher_attendance' %}" class="row g-3 align-items-end no-loader">
+                <div class="col-md-5">
+                    <label class="form-label small text-muted">Select Subject</label>
+                    <select name="subject" class="form-select" onchange="this.form.submit()">
+                        <option value="" disabled selected>Choose class subject...</option>
+                        {% for sub in subjects %}
+                            <option value="{{ sub.id }}" {% if selected_subject.id == sub.id %}selected{% endif %}>{{ sub.title }} ({{ sub.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Select Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ attendance_date }}" onchange="this.form.submit()">
+                </div>
+                <div class="col-md-3">
+                    <a href="{% url 'teacher_attendance' %}" class="btn btn-outline-secondary w-100 rounded-pill"><i class="bi bi-arrow-clockwise"></i> Reset View</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendance marking list -->
+    {% if selected_subject %}
+    <div class="col-12">
+        <div class="premium-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Attendance Sheet: {{ selected_subject.title }}</h5>
+                <span class="badge bg-secondary p-2">Date: {{ attendance_date }}</span>
+            </div>
+            
+            <form method="POST" action="{% url 'teacher_attendance' %}">
+                {% csrf_token %}
+                <input type="hidden" name="subject" value="{{ selected_subject.id }}">
+                <input type="hidden" name="date" value="{{ attendance_date }}">
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-muted">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th>Attendance Status</th>
+                                <th style="min-width: 300px;">Remarks / Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td><span class="badge bg-secondary-subtle text-secondary">{{ student.roll_number }}</span></td>
+                                    <td><strong class="text-dark">{{ student.name }}</strong></td>
+                                    <td>
+                                        <div class="d-flex gap-3">
+                                            {% for value, label in status_choices %}
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="status_{{ student.id }}" id="status_{{ student.id }}_{{ value }}" value="{{ value }}" 
+                                                        {% if student.current_status == value %}checked{% endif %}>
+                                                    <label class="form-check-label text-dark" for="status_{{ student.id }}_{{ value }}">{{ label }}</label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" name="remarks_{{ student.id }}" class="form-control form-control-sm" placeholder="No remarks" value="{{ student.current_remarks }}">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill"><i class="bi bi-save"></i> Save Attendance Sheet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <div class="premium-card">
+            <i class="bi bi-calendar-check text-muted fs-1 mb-2 d-block"></i>
+            <h5 class="text-muted">Please select a Subject above to mark/edit attendance.</h5>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

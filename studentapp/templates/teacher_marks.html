@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Manage Marks | SMS{% endblock %}
+{% block heading %}Manage Student Marks{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Select Subject header -->
+    <div class="col-12">
+        <div class="premium-card">
+            <form method="GET" action="{% url 'teacher_marks' %}" class="row g-3 align-items-end no-loader">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Select Subject</label>
+                    <select name="subject" class="form-select" onchange="this.form.submit()">
+                        <option value="" disabled selected>Choose class subject...</option>
+                        {% for sub in subjects %}
+                            <option value="{{ sub.id }}" {% if selected_subject.id == sub.id %}selected{% endif %}>{{ sub.title }} ({{ sub.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <a href="{% url 'teacher_marks' %}" class="btn btn-outline-secondary w-100 rounded-pill"><i class="bi bi-arrow-clockwise"></i> Reset View</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Marks list form -->
+    {% if selected_subject %}
+    <div class="col-12">
+        <div class="premium-card">
+            <div class="mb-4 pb-3 border-bottom border-light-subtle">
+                <h5 class="fw-bold text-dark">Subject: {{ selected_subject.title }}</h5>
+            </div>
+            
+            <form method="POST" action="{% url 'teacher_marks' %}">
+                {% csrf_token %}
+                <input type="hidden" name="subject" value="{{ selected_subject.id }}">
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Exam Date</label>
+                        <input type="date" name="exam_date" class="form-control" value="{{ exam_date_val }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Total Max Marks</label>
+                        <input type="number" name="total_marks" class="form-control" value="{{ total_marks_val }}" min="1" required>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-muted">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th style="max-width: 200px;">Obtained Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td><span class="badge bg-secondary-subtle text-secondary">{{ student.roll_number }}</span></td>
+                                    <td><strong class="text-dark">{{ student.name }}</strong></td>
+                                    <td>
+                                        <input type="number" name="marks_{{ student.id }}" class="form-control form-control-sm" placeholder="No marks entered" min="0" value="{{ student.current_marks }}">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill"><i class="bi bi-save"></i> Submit Student Marks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <div class="premium-card">
+            <i class="bi bi-journal-check text-muted fs-1 mb-2 d-block"></i>
+            <h5 class="text-muted">Please select a Subject above to enter student marks.</h5>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

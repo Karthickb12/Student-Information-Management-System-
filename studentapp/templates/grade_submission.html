@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Grade Submission | SMS{% endblock %}
+{% block heading %}Grade Submission{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Grade Assignment Submission</h5>
+            
+            <div class="p-3 bg-light rounded-3 mb-4 text-muted border">
+                <p class="mb-1"><strong>Student:</strong> {{ submission.student.name }} ({{ submission.student.roll_number }})</p>
+                <p class="mb-1"><strong>Assignment:</strong> {{ submission.assignment.title }}</p>
+                <p class="mb-1"><strong>Submitted:</strong> {{ submission.submitted_at|date:"M d, Y h:i A" }}</p>
+                {% if submission.remarks %}
+                    <p class="mb-0"><strong>Remarks:</strong> "{{ submission.remarks }}"</p>
+                {% endif %}
+            </div>
+            
+            <form action="{% url 'grade_submission' submission.id %}" method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Grade / Score</label>
+                    <input type="text" name="grade" class="form-control" placeholder="e.g. A+, 95, B" value="{{ submission.grade|default:'' }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Feedback / Comments</label>
+                    <textarea name="feedback" class="form-control" rows="4" placeholder="Enter review feedback for the student...">{{ submission.feedback|default:'' }}</textarea>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'view_submissions' submission.assignment.id %}" class="btn btn-outline-secondary rounded-pill px-3">Cancel</a>
+                    <button type="submit" class="btn btn-success px-4 rounded-pill">Submit Assessment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Reports Panel | SMS{% endblock %}
+{% block heading %}Reports & Exports Console{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Student report card PDF exporter -->
+    <div class="col-md-6">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-pdf text-danger"></i> Student Academic Report Card (PDF)</h5>
+            <p class="text-muted small">Select a student from the dropdown list to generate a printable PDF report card containing their details, subject-wise marks, averages, and grades.</p>
+            
+            <hr class="my-4 border-light-subtle">
+            
+            <form id="pdfForm" class="no-loader">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Select Student</label>
+                    <select id="studentSelect" class="form-select" required>
+                        <option value="" disabled selected>Choose student...</option>
+                        {% for s in students %}
+                            <option value="{{ s.id }}">[{{ s.roll_number }}] {{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="button" onclick="downloadPDF()" class="btn btn-danger w-100 rounded-pill"><i class="bi bi-filetype-pdf"></i> Generate & Download PDF</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data spreadsheet exporter (Excel / CSV) -->
+    <div class="col-md-6">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4"><i class="bi bi-file-earmark-spreadsheet text-success"></i> Bulk Data Reports (Excel / CSV)</h5>
+            <p class="text-muted small">Download spreadsheets of entire collections in the system. Available in Excel (.xlsx) and standard CSV formats.</p>
+            
+            <div class="list-group list-group-flush mt-3">
+                <!-- Attendance Report row -->
+                <div class="list-group-item bg-transparent px-0 py-3 d-flex justify-content-between align-items-center border-light-subtle">
+                    <div>
+                        <strong class="text-dark d-block">Attendance Records</strong>
+                        <small class="text-muted">Roll numbers, names, dates, statuses, and remarks.</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'export_report_csv' 'attendance' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">CSV</a>
+                        <a href="{% url 'export_report_excel' 'attendance' %}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                    </div>
+                </div>
+                <!-- Marks Report row -->
+                <div class="list-group-item bg-transparent px-0 py-3 d-flex justify-content-between align-items-center border-light-subtle">
+                    <div>
+                        <strong class="text-dark d-block">Academic Marks</strong>
+                        <small class="text-muted">Subject details, exam dates, marks obtained, percentage, and grades.</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'export_report_csv' 'marks' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">CSV</a>
+                        <a href="{% url 'export_report_excel' 'marks' %}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                    </div>
+                </div>
+                <!-- Teacher Report row -->
+                <div class="list-group-item bg-transparent px-0 py-3 d-flex justify-content-between align-items-center border-light-subtle">
+                    <div>
+                        <strong class="text-dark d-block">Teacher Directory</strong>
+                        <small class="text-muted">Names, emails, assigned subjects, departments, and contacts.</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'export_report_csv' 'teachers' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">CSV</a>
+                        <a href="{% url 'export_report_excel' 'teachers' %}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                    </div>
+                </div>
+                <!-- Department Report row -->
+                <div class="list-group-item bg-transparent px-0 py-3 d-flex justify-content-between align-items-center border-0">
+                    <div>
+                        <strong class="text-dark d-block">Departments Overview</strong>
+                        <small class="text-muted">Codes, names, student strengths, and faculty strengths.</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'export_report_csv' 'departments' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">CSV</a>
+                        <a href="{% url 'export_report_excel' 'departments' %}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function downloadPDF() {
+        const studentId = document.getElementById("studentSelect").value;
+        if (!studentId) {
+            alert("Please select a student first.");
+            return;
+        }
+        // Redirect to dynamic report url
+        window.location.href = `/reports/student-report-card/${studentId}/pdf/`;
+    }
+</script>
+{% endblock %}

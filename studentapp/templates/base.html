@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{% block title %}Student Management System{% endblock %}</title>
+    <!-- Google Fonts & Bootstrap -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'studentapp/css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Spinner Overlay -->
+    <div id="loadingSpinner" class="spinner-overlay">
+        <div class="spinner-border text-info" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar Navigation -->
+        {% if request.user.is_authenticated %}
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading d-flex align-items-center gap-2">
+                <i class="bi bi-mortarboard-fill text-info fs-4"></i>
+                <span>SMS Portal</span>
+            </div>
+            <div class="list-group list-group-flush flex-grow-1">
+                {% if request.user.student %}
+                    <a href="{% url 'student_dashboard' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="{% url 'student_attendance' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'student_attendance' %}active{% endif %}">
+                        <i class="bi bi-calendar-check"></i> Attendance
+                    </a>
+                    <a href="{% url 'student_marks' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'student_marks' %}active{% endif %}">
+                        <i class="bi bi-journal-bookmark-fill"></i> Marks
+                    </a>
+                    <a href="{% url 'view_timetable' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'view_timetable' %}active{% endif %}">
+                        <i class="bi bi-clock"></i> Timetable
+                    </a>
+                    <a href="{% url 'student_assignments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'student_assignments' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-text"></i> Assignments
+                    </a>
+                    <a href="{% url 'student_leaves' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'student_leaves' %}active{% endif %}">
+                        <i class="bi bi-envelope-paper"></i> Leave Request
+                    </a>
+                    <a href="{% url 'complaint_list' %}" class="list-group-item list-group-item-action {% if 'complaint' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Complaints
+                    </a>
+                {% elif request.user.teacher %}
+                    <a href="{% url 'teacher_dashboard' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'teacher_dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="{% url 'teacher_students' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'teacher_students' %}active{% endif %}">
+                        <i class="bi bi-people"></i> Students
+                    </a>
+                    <a href="{% url 'teacher_attendance' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'teacher_attendance' %}active{% endif %}">
+                        <i class="bi bi-calendar-check"></i> Mark Attendance
+                    </a>
+                    <a href="{% url 'teacher_marks' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'teacher_marks' %}active{% endif %}">
+                        <i class="bi bi-journal-bookmark-fill"></i> Manage Marks
+                    </a>
+                    <a href="{% url 'view_timetable' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'view_timetable' %}active{% endif %}">
+                        <i class="bi bi-clock"></i> Timetable
+                    </a>
+                    <a href="{% url 'manage_assignments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'manage_assignments' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-text"></i> Assignments
+                    </a>
+                    <a href="{% url 'manage_leaves' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'manage_leaves' %}active{% endif %}">
+                        <i class="bi bi-envelope-paper"></i> Review Leaves
+                    </a>
+                    <a href="{% url 'complaint_list' %}" class="list-group-item list-group-item-action {% if 'complaint' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Complaints
+                    </a>
+                {% elif request.user.admin %}
+                    <a href="{% url 'admin_dashboard' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="{% url 'admin_departments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'admin_departments' %}active{% endif %}">
+                        <i class="bi bi-building"></i> Departments
+                    </a>
+                    <a href="{% url 'admin_subjects' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'admin_subjects' %}active{% endif %}">
+                        <i class="bi bi-book"></i> Subjects
+                    </a>
+                    <a href="{% url 'admin_timetable' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'admin_timetable' %}active{% endif %}">
+                        <i class="bi bi-calendar3"></i> Timetable Slots
+                    </a>
+                    <a href="{% url 'manage_leaves' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'manage_leaves' %}active{% endif %}">
+                        <i class="bi bi-envelope-paper"></i> Monitor Leaves
+                    </a>
+                    <a href="{% url 'admin_marks' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'admin_marks' %}active{% endif %}">
+                        <i class="bi bi-journal-text"></i> All Marks
+                    </a>
+                    <a href="{% url 'admin_reports' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}">
+                        <i class="bi bi-file-pdf"></i> Reports Panel
+                    </a>
+                    <a href="{% url 'admin_complaint_dashboard' %}" class="list-group-item list-group-item-action {% if 'complaint' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Complaints
+                    </a>
+                {% endif %}
+                <a href="{% url 'view_notices' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'view_notices' %}active{% endif %}">
+                    <i class="bi bi-megaphone"></i> Notice Board
+                </a>
+            </div>
+            
+            <!-- User Footer in Sidebar -->
+            <div class="p-3 border-top border-secondary-subtle">
+                <a href="{% url 'profile' %}" class="d-flex align-items-center text-decoration-none text-white gap-2">
+                    {% if request.user.student and request.user.student.profile_photo %}
+                        <img src="{{ request.user.student.profile_photo.url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                    {% elif request.user.teacher and request.user.teacher.profile_photo %}
+                        <img src="{{ request.user.teacher.profile_photo.url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                    {% elif request.user.admin and request.user.admin.profile_photo %}
+                        <img src="{{ request.user.admin.profile_photo.url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle text-center d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 14px; font-weight: bold;">
+                            {{ request.user.username|slice:":2"|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="overflow-hidden" style="max-width: 150px;">
+                        <div class="small fw-semibold text-truncate">{{ request.user.username }}</div>
+                        <div class="text-muted" style="font-size: 11px;">Profile Settings</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Content Area -->
+        <div id="page-content-wrapper">
+            <!-- Topbar Header -->
+            <nav class="navbar navbar-expand-lg top-navbar px-4">
+                <div class="d-flex align-items-center gap-3">
+                    {% if request.user.is_authenticated %}
+                        <button class="btn btn-outline-secondary btn-sm" id="menu-toggle">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                    {% endif %}
+                    <span class="fs-5 fw-semibold">{% block heading %}Dashboard{% endblock %}</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Light/Dark Mode Switch -->
+                    <button class="btn btn-link text-secondary p-1" id="themeToggle">
+                        <i class="bi bi-moon-fill fs-5"></i>
+                    </button>
+                    
+                    {% if request.user.is_authenticated %}
+                        <!-- Notifications Icon -->
+                        <a href="{% url 'notifications' %}" class="position-relative text-secondary">
+                            <i class="bi bi-bell-fill fs-5"></i>
+                            {% if request.user.notifications.all %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 9px; padding: 3px 5px;">
+                                    {{ request.user.notifications.count }}
+                                </span>
+                            {% endif %}
+                        </a>
+
+                        <!-- Logout Link -->
+                        <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm rounded-pill d-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-sm-inline">Logout</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-sm rounded-pill px-3">Login</a>
+                    {% endif %}
+                </div>
+            </nav>
+
+            <!-- Main Content Grid -->
+            <div class="container-fluid p-4">
+                <!-- Flash Messages -->
+                {% if messages %}
+                    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050">
+                        {% for message in messages %}
+                            <div class="toast show align-items-center text-white bg-{{ message.tags|default:'info' }} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                                <div class="d-flex">
+                                    <div class="toast-body">
+                                        {{ message }}
+                                    </div>
+                                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & JS Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'studentapp/js/main.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

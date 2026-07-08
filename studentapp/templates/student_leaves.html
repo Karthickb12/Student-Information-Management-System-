@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Request Leave | SMS{% endblock %}
+{% block heading %}My Leave Requests{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Leave Request Submission Form -->
+    <div class="col-md-4">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Request Leave Absence</h5>
+            <form action="{% url 'student_leaves' %}" method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 rounded-pill mt-3"><i class="bi bi-send"></i> Submit Leave Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leave Request History -->
+    <div class="col-md-8">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Leave Absence History</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Requested On</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Reviewed By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if leaves %}
+                            {% for leave in leaves %}
+                                <tr>
+                                    <td>{{ leave.created_at|date:"M d, Y" }}</td>
+                                    <td><strong>{{ leave.start_date|date:"M d, Y" }}</strong></td>
+                                    <td><strong>{{ leave.end_date|date:"M d, Y" }}</strong></td>
+                                    <td><span class="small text-truncate d-inline-block" style="max-width: 150px;" title="{{ leave.reason }}">{{ leave.reason }}</span></td>
+                                    <td>
+                                        <span class="status-pill {% if leave.status == 'approved' %}status-present{% elif leave.status == 'rejected' %}status-absent{% else %}status-leave{% endif %}">
+                                            {{ leave.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if leave.reviewed_by %}
+                                            <span class="small">{{ leave.reviewed_by.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted small">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if leave.status == 'pending' %}
+                                            <form action="{% url 'delete_leave' leave.id %}" method="POST" class="d-inline no-loader">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 confirm-delete" title="Cancel/Delete Request">
+                                                    <i class="bi bi-trash"></i> Cancel
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-muted small">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">No leave requests submitted yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startDateInput = document.getElementById('id_start_date');
+        const endDateInput = document.getElementById('id_end_date');
+
+        if (startDateInput && endDateInput) {
+            // Set min date of start_date to today
+            const today = new Date().toISOString().split('T')[0];
+            startDateInput.setAttribute('min', today);
+
+            // Whenever start_date changes, update the min attribute of end_date
+            startDateInput.addEventListener('change', function() {
+                const startDateVal = this.value;
+                if (startDateVal) {
+                    endDateInput.setAttribute('min', startDateVal);
+                    // If current end_date is before the new start_date, reset it
+                    if (endDateInput.value && endDateInput.value < startDateVal) {
+                        endDateInput.value = startDateVal;
+                    }
+                }
+            });
+
+            // Trigger once on load if there's already a value in start_date
+            if (startDateInput.value) {
+                endDateInput.setAttribute('min', startDateInput.value);
+            } else {
+                endDateInput.setAttribute('min', today);
+            }
+        }
+    });
+</script>
+{% endblock %}

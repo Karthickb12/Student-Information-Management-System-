@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Raise Complaint | SMS Portal{% endblock %}
+{% block heading %}Raise a New Complaint{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-dark py-3">
+                <h5 class="card-title text-white mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-octagon-fill text-warning"></i>
+                    <span>Complaint Submission Form</span>
+                </h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <p class="text-muted small mb-4">
+                    Please describe the problem as clearly as possible. You can upload relevant screenshots or PDF documents (Max 5MB) as supporting evidence.
+                </p>
+                
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Complaint Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.title.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <!-- Category -->
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">Category</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.category.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Priority -->
+                        <div class="col-md-6">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label fw-semibold">Priority Level</label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.priority.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Detailed Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.description.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Attachment -->
+                    <div class="mb-4">
+                        <label for="{{ form.attachment.id_for_label }}" class="form-label fw-semibold">Evidence / Attachment (Image or PDF only)</label>
+                        {{ form.attachment }}
+                        <div class="form-text text-muted small">Max file size allowed: 5MB. Format: JPG, PNG, JPEG, PDF.</div>
+                        {% if form.attachment.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.attachment.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex align-items-center justify-content-end gap-2">
+                        <a href="{% url 'complaint_list' %}" class="btn btn-light rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-dark rounded-pill px-4">
+                            <i class="bi bi-send-fill me-1"></i> Submit Complaint
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

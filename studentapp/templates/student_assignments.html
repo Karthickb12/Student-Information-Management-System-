@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}My Assignments | SMS{% endblock %}
+{% block heading %}Course Assignments{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Course Assignment Tasks</h5>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Assignment Title</th>
+                            <th>Description</th>
+                            <th>Instructor</th>
+                            <th>Due Date</th>
+                            <th>Topic File</th>
+                            <th>Your Submission</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if assignments %}
+                            {% for assign in assignments %}
+                                <tr>
+                                    <td><strong>{{ assign.subject.title }}</strong></td>
+                                    <td><strong class="text-dark">{{ assign.title }}</strong></td>
+                                    <td><span class="small text-truncate d-inline-block" style="max-width: 200px;" title="{{ assign.description }}">{{ assign.description }}</span></td>
+                                    <td>{{ assign.teacher.name }}</td>
+                                    <td>
+                                        <span class="text-danger fw-semibold"><i class="bi bi-clock"></i> {{ assign.due_date|date:"M d, Y h:i A" }}</span>
+                                    </td>
+                                    <td>
+                                        {% if assign.file %}
+                                            <a href="{{ assign.file.url }}" class="btn btn-sm btn-outline-info rounded-pill px-2" download><i class="bi bi-download"></i> Doc</a>
+                                        {% else %}
+                                            <span class="text-muted small">No file</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if assign.submission %}
+                                            <div class="d-flex flex-column gap-1">
+                                                <span class="badge bg-success-subtle text-success text-start">Submitted</span>
+                                                {% if assign.submission.grade %}
+                                                    <span class="badge bg-primary text-start" style="font-size: 10px;">Grade: {{ assign.submission.grade }}</span>
+                                                    {% if assign.submission.feedback %}
+                                                        <span class="text-muted text-start" style="font-size: 10px;" title="{{ assign.submission.feedback }}">Feedback: "{{ assign.submission.feedback|slice:":20" }}..."</span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <span class="badge bg-warning text-dark text-start" style="font-size: 10px;">Ungraded</span>
+                                                {% endif %}
+                                            </div>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary">Not Submitted</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if assign.submission %}
+                                            <a href="{% url 'submit_assignment' assign.id %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Re-submit</a>
+                                        {% else %}
+                                            <a href="{% url 'submit_assignment' assign.id %}" class="btn btn-sm btn-primary rounded-pill px-3"><i class="bi bi-cloud-arrow-up"></i> Submit</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center py-4">No active assignments assigned to your department.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

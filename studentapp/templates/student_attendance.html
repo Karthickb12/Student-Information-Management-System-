@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}My Attendance | SMS{% endblock %}
+{% block heading %}My Attendance Status{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Subject Summary Percentage Cards -->
+    {% if attendance_summary %}
+        {% for item in attendance_summary %}
+            <div class="col-md-4 col-xl-3">
+                <div class="premium-card">
+                    <h6 class="text-muted text-truncate mb-1" title="{{ item.subject__title }}">{{ item.subject__title }}</h6>
+                    <h3 class="fw-bold mb-2 text-dark">{{ item.percentage }}%</h3>
+                    <div style="font-size: 11px;" class="text-muted">
+                        <span>Present: <strong>{{ item.present }}</strong></span> | 
+                        <span>Total: <strong>{{ item.total }}</strong></span>
+                    </div>
+                    <!-- Attendance meter -->
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar {% if item.percentage >= 75 %}bg-success{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ item.percentage }}%" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    {% if item.percentage < 75 %}
+                        <div class="text-danger small mt-1" style="font-size: 10px;"><i class="bi bi-exclamation-circle-fill"></i> Below 75% attendance threshold</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="premium-card text-center py-4 text-muted">
+                <i class="bi bi-calendar-minus fs-1 d-block mb-2"></i>
+                <span>No attendance records generated yet.</span>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <!-- Detailed History List -->
+    <div class="col-12">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Attendance History Log</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if attendance_records %}
+                            {% for rec in attendance_records %}
+                                <tr>
+                                    <td><strong>{{ rec.date|date:"F d, Y" }}</strong></td>
+                                    <td>{{ rec.subject.title }}</td>
+                                    <td>
+                                        <span class="status-pill {% if rec.status == 'present' %}status-present{% elif rec.status == 'absent' %}status-absent{% else %}status-leave{% endif %}">
+                                            {{ rec.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ rec.remarks|default:"-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">No attendance check-ins marked yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

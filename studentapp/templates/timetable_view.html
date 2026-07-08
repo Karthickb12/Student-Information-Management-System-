@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Timetable View | SMS{% endblock %}
+{% block heading %}Class & Teaching Timetable{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="premium-card">
+            <!-- Filter Options for Admins -->
+            {% if request.user.admin %}
+                <form method="GET" action="{% url 'view_timetable' %}" class="row g-3 align-items-center mb-4 pb-3 border-bottom border-light-subtle no-loader">
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">All Departments</option>
+                            {% for d in departments %}
+                                <option value="{{ d.id }}" {% if request.GET.department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Semester</label>
+                        <select name="semester" class="form-select">
+                            <option value="">All Semesters</option>
+                            {% for s in "12345678"|make_list %}
+                                <option value="{{ s }}" {% if request.GET.semester == s %}selected{% endif %}>Semester {{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 me-2"><i class="bi bi-funnel"></i> Filter</button>
+                        <a href="{% url 'view_timetable' %}" class="btn btn-outline-secondary rounded-pill px-3">Clear</a>
+                    </div>
+                </form>
+            {% endif %}
+
+            <!-- Weekly Schedule Cards -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                {% for day, slots in timetable_grid.items %}
+                    <div class="col">
+                        <div class="card h-100 border border-light-subtle shadow-sm">
+                            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>{{ day|title }}</span>
+                                <span class="badge bg-secondary rounded-pill">{{ slots|length }} Slots</span>
+                            </div>
+                            <div class="card-body p-3">
+                                {% if slots %}
+                                    <div class="d-flex flex-column gap-3">
+                                        {% for slot in slots %}
+                                            <div class="p-3 bg-light-subtle rounded border border-light-subtle">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="text-primary fw-bold" style="font-size: 13px;">
+                                                        <i class="bi bi-clock-fill"></i> {{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}
+                                                    </span>
+                                                    <span class="badge bg-info text-dark" style="font-size: 11px;">
+                                                        Room {{ slot.classroom }}
+                                                    </span>
+                                                </div>
+                                                <h6 class="fw-semibold mb-1">{{ slot.subject.title }}</h6>
+                                                <div class="text-muted" style="font-size: 12px;">
+                                                    <i class="bi bi-person-fill"></i> Instructor: {{ slot.teacher.name }}
+                                                </div>
+                                                <div class="text-muted" style="font-size: 11px;">
+                                                    Department: {{ slot.department.code }} (Sem {{ slot.semester }})
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-5 text-muted">
+                                        <i class="bi bi-calendar-minus fs-2 mb-2 d-block text-secondary"></i>
+                                        <span>No classes scheduled</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

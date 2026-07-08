@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% block title %}Complaint Details | SMS Portal{% endblock %}
+{% block heading %}Complaint Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Complaint Main Details & Evidence -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-dark py-3 d-flex align-items-center justify-content-between">
+                <h5 class="card-title text-white mb-0">Complaint Info</h5>
+                <span class="badge bg-secondary font-monospace">ID: #{{ complaint.id }}</span>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <h3 class="text-dark fw-bold mb-3">{{ complaint.title }}</h3>
+                
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-4">
+                    <span class="badge bg-light text-dark border px-3 py-2 text-capitalize">
+                        <i class="bi bi-tag-fill me-1"></i> {{ complaint.get_category_display }}
+                    </span>
+                    
+                    {% if complaint.priority == 'emergency' %}
+                        <span class="badge bg-danger rounded-pill px-3 py-2">Emergency</span>
+                    {% elif complaint.priority == 'high' %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2">High Priority</span>
+                    {% elif complaint.priority == 'medium' %}
+                        <span class="badge bg-info text-white rounded-pill px-3 py-2">Medium Priority</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark border rounded-pill px-3 py-2">Low Priority</span>
+                    {% endif %}
+                    
+                    {% if complaint.status == 'resolved' %}
+                        <span class="badge bg-success rounded-pill px-3 py-2">Resolved</span>
+                    {% elif complaint.status == 'rejected' %}
+                        <span class="badge bg-danger rounded-pill px-3 py-2">Rejected</span>
+                    {% elif complaint.status == 'in_progress' %}
+                        <span class="badge bg-primary rounded-pill px-3 py-2">In Progress</span>
+                    {% elif complaint.status == 'assigned' %}
+                        <span class="badge bg-info text-white rounded-pill px-3 py-2">Assigned</span>
+                    {% elif complaint.status == 'reopened' %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2">Reopened</span>
+                    {% else %}
+                        <span class="badge bg-secondary rounded-pill px-3 py-2">Pending Review</span>
+                    {% endif %}
+                    
+                    <span class="text-muted small ms-md-auto">
+                        <i class="bi bi-calendar3"></i> Filed on {{ complaint.created_at|date:"M d, Y" }} at {{ complaint.created_at|time:"h:i A" }}
+                    </span>
+                </div>
+                
+                <h5 class="fw-semibold text-secondary mb-2">Description</h5>
+                <p class="text-dark bg-light p-3 rounded-3" style="white-space: pre-line; line-height: 1.6;">
+                    {{ complaint.description }}
+                </p>
+                
+                <!-- Attachment / Evidence -->
+                {% if complaint.attachment %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h5 class="fw-semibold text-secondary mb-3">Supporting Evidence / Attachment</h5>
+                        <div class="d-flex align-items-center gap-3 bg-light p-3 rounded-3">
+                            <i class="bi bi-file-earmark-arrow-down-fill text-dark fs-1"></i>
+                            <div>
+                                <div class="fw-bold text-truncate" style="max-width: 250px;">{{ complaint.attachment.name }}</div>
+                                <a href="{{ complaint.attachment.url }}" download class="btn btn-dark btn-sm rounded-pill mt-2">
+                                    <i class="bi bi-download"></i> Download File
+                                </a>
+                            </div>
+                            
+                            <!-- Thumbnail preview for images -->
+                            {% if complaint.attachment.url|lower|slice:"-4:" == ".png" or complaint.attachment.url|lower|slice:"-4:" == ".jpg" or complaint.attachment.url|lower|slice:"-5:" == ".jpeg" %}
+                                <div class="ms-auto">
+                                    <img src="{{ complaint.attachment.url }}" class="img-thumbnail rounded-3" style="max-height: 100px; max-width: 150px; object-fit: contain;">
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Student Feedback / Resolution Action Section -->
+        {% if complaint.status == 'resolved' or complaint.rating or complaint.feedback %}
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="card-title text-white mb-0">Resolution & Rating</h5>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    {% if complaint.resolved_at %}
+                        <div class="alert alert-success d-flex align-items-center gap-2 mb-4">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>This complaint was resolved on {{ complaint.resolved_at|date:"M d, Y" }} at {{ complaint.resolved_at|time:"h:i A" }}</span>
+                        </div>
+                    {% endif %}
+                    
+                    {% if complaint.rating %}
+                        <div class="bg-light p-3 rounded-3 mb-4">
+                            <h6 class="fw-semibold text-secondary mb-2">Student Rating & Feedback</h6>
+                            <div class="text-warning mb-2">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= complaint.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="text-muted small ms-2">({{ complaint.rating }}/5)</span>
+                            </div>
+                            <p class="text-dark mb-0 italic">"{{ complaint.feedback|default:'No remarks provided.' }}"</p>
+                        </div>
+                    {% elif request.user.student %}
+                        <!-- Rating form for student -->
+                        <form method="post" action="{% url 'submit_complaint_feedback' complaint.id %}" class="mb-4">
+                            {% csrf_token %}
+                            <h6 class="fw-semibold text-secondary mb-3">Please rate the resolution:</h6>
+                            <div class="row g-3">
+                                <div class="col-sm-4">
+                                    {{ feedback_form.rating }}
+                                </div>
+                                <div class="col-10">
+                                    {{ feedback_form.feedback }}
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <button type="submit" class="btn btn-dark rounded-pill px-4">Submit Feedback</button>
+                                </div>
+                            </div>
+                        </form>
+                    {% endif %}
+                    
+                    <!-- Reopen action for Student -->
+                    {% if request.user.student and complaint.status == 'resolved' %}
+                        <hr>
+                        <div class="d-flex align-items-center justify-content-between mt-3">
+                            <span class="text-muted small">Is the issue still unresolved?</span>
+                            <form method="post" action="{% url 'reopen_complaint' complaint.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger rounded-pill px-4" onclick="return confirm('Are you sure you want to reopen this complaint?');">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Reopen Complaint
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Timeline of events -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-dark py-3">
+                <h5 class="card-title text-white mb-0">Complaint Timeline</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <div class="position-relative ps-4" style="border-left: 2px solid #e2e8f0; margin-left: 10px;">
+                    {% for step in timeline %}
+                        <div class="mb-4 position-relative">
+                            <!-- timeline circle icon -->
+                            <div class="position-absolute" style="left: -33px; top: 0;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center bg-white" style="width: 24px; height: 24px; border: 2px solid {% if step.active %}#0f766e{% else %}#cbd5e1{% endif %};">
+                                    <div class="rounded-circle" style="width: 10px; height: 10px; bg-color: {% if step.active %}#0f766e{% else %}#cbd5e1{% endif %}; background-color: {% if step.active %}#0f766e{% else %}#cbd5e1{% endif %};"></div>
+                                </div>
+                            </div>
+                            <div class="ps-2">
+                                <h6 class="mb-1 fw-bold {% if step.active %}text-dark{% else %}text-muted{% endif %}">{{ step.title }}</h6>
+                                {% if step.date %}
+                                    <div class="text-muted small">{{ step.date|date:"M d, Y" }} at {{ step.date|time:"h:i A" }}</div>
+                                {% else %}
+                                    <div class="text-muted small italic">Pending</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Sidebar Panel (Admin Update / Teacher Remarks) -->
+    <div class="col-lg-4">
+        <!-- Student Details Card -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4 bg-white">
+                <h5 class="fw-semibold text-secondary mb-3">Filed By</h5>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-light rounded-circle text-center d-flex align-items-center justify-content-center text-dark fw-bold fs-5" style="width: 48px; height: 48px;">
+                        {{ complaint.student.name|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark">{{ complaint.student.name }}</div>
+                        <div class="text-muted small">Roll: {{ complaint.student.roll_number }}</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="small mb-1"><span class="text-muted">Department:</span> <strong>{{ complaint.student.department.name }}</strong></div>
+                <div class="small mb-1"><span class="text-muted">Semester:</span> <strong>Semester {{ complaint.student.semester }}</strong></div>
+                <div class="small mb-1"><span class="text-muted">Email:</span> <strong>{{ complaint.student.email }}</strong></div>
+                <div class="small"><span class="text-muted">Phone:</span> <strong>{{ complaint.student.phone|default:'N/A' }}</strong></div>
+            </div>
+        </div>
+
+        <!-- Remarks & Resolution Updates Card -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-dark py-3">
+                <h5 class="card-title text-white mb-0">Official Remarks</h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <h6 class="fw-semibold text-secondary mb-2">Remarks History:</h6>
+                {% if complaint.admin_remarks %}
+                    <p class="text-dark bg-light p-3 rounded-3" style="white-space: pre-wrap; font-size: 14px;">
+                        {{ complaint.admin_remarks }}
+                    </p>
+                {% else %}
+                    <p class="text-muted small italic mb-0">No remarks logged yet.</p>
+                {% endif %}
+                
+                {% if complaint.assigned_to %}
+                    <hr>
+                    <div class="small">
+                        <i class="bi bi-person-check-fill text-secondary"></i> Assigned Agent: <strong>{{ complaint.assigned_to.username }}</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Role Action form panels -->
+        {% if request.user.admin %}
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="card-title text-white mb-0">Administrative Panel</h5>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <form method="post">
+                        {% csrf_token %}
+                        <!-- Status -->
+                        <div class="mb-3">
+                            <label for="{{ admin_form.status.id_for_label }}" class="form-label fw-semibold">Update Status</label>
+                            {{ admin_form.status }}
+                        </div>
+                        
+                        <!-- Assigned To -->
+                        <div class="mb-3">
+                            <label for="{{ admin_form.assigned_to.id_for_label }}" class="form-label fw-semibold">Assign Staff/Teacher</label>
+                            {{ admin_form.assigned_to }}
+                        </div>
+                        
+                        <!-- Remarks -->
+                        <div class="mb-4">
+                            <label for="{{ admin_form.admin_remarks.id_for_label }}" class="form-label fw-semibold">Add Remarks / Instructions</label>
+                            {{ admin_form.admin_remarks }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-dark w-100 rounded-pill">
+                            <i class="bi bi-save-fill me-1"></i> Update Action
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% elif request.user.teacher %}
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="card-title text-white mb-0">Teacher Actions</h5>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <form method="post">
+                        {% csrf_token %}
+                        <!-- Status -->
+                        <div class="mb-3">
+                            <label for="{{ teacher_form.status.id_for_label }}" class="form-label fw-semibold">Update Status</label>
+                            {{ teacher_form.status }}
+                        </div>
+                        <!-- Remarks -->
+                        <div class="mb-4">
+                            <label for="{{ teacher_form.admin_remarks.id_for_label }}" class="form-label fw-semibold">Teacher Remarks</label>
+                            {{ teacher_form.admin_remarks }}
+                        </div>
+                        
+                        <div class="d-flex flex-column gap-2">
+                            <button type="submit" name="action" value="save" class="btn btn-dark w-100 rounded-pill">
+                                <i class="bi bi-save-fill me-1"></i> Save Changes
+                            </button>
+                            <button type="submit" name="action" value="forward" class="btn btn-outline-dark w-100 rounded-pill" onclick="return confirm('Forward this complaint to College Administrator?');">
+                                <i class="bi bi-arrow-right-circle-fill me-1"></i> Forward to Admin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

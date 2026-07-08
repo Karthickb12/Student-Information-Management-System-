@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Subjects | SMS{% endblock %}
+{% block heading %}Manage Subjects{% block heading_sub %} & Assign Teachers{% endblock %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Subject Creation Form -->
+    <div class="col-md-4">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Create Subject</h5>
+            <form action="{% url 'admin_subjects' %}" method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 rounded-pill mt-3"><i class="bi bi-plus-circle"></i> Add Subject</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subjects List and Assignments Panel -->
+    <div class="col-md-8">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Course Subjects & Faculty Assignments</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Assigned Teachers</th>
+                            <th style="min-width: 200px;">Assign New Faculty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if subjects %}
+                            {% for sub in subjects %}
+                                <tr>
+                                    <td><span class="badge bg-secondary-subtle text-secondary fs-6">{{ sub.code }}</span></td>
+                                    <td><strong class="text-dark">{{ sub.title }}</strong></td>
+                                    <td>{{ sub.department.name|default:"General" }}</td>
+                                    <td>
+                                        {% if sub.teachers.all %}
+                                            {% for t in sub.teachers.all %}
+                                                <span class="badge bg-info-subtle text-info d-block mb-1 text-truncate" style="max-width: 150px;">{{ t.name }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-muted small">None Assigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <!-- Quick Faculty Assignment Form dropdown -->
+                                        <form method="GET" action="{% url 'admin_subjects' %}" class="d-flex gap-2 align-items-center no-loader">
+                                            <input type="hidden" name="assign_teacher" value="1">
+                                            <input type="hidden" name="sub_id" value="{{ sub.id }}">
+                                            <select name="teacher_id" class="form-select form-select-sm" required>
+                                                <option value="" disabled selected>Select Faculty...</option>
+                                                {% for teacher in teachers %}
+                                                    <option value="{{ teacher.id }}">{{ teacher.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Assign</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">No subjects registered yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% block title %}Complaint Analytics Dashboard | SMS Portal{% endblock %}
+{% block heading %}Complaint Analytics Dashboard{% endblock %}
+
+{% block content %}
+<!-- KPI Stats Cards Grid -->
+<div class="row g-3 mb-4">
+    <!-- Total Complaints -->
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-dark text-white">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="fw-bold mb-1">{{ total }}</h2>
+                    <span class="small text-white-50">Total Complaints</span>
+                </div>
+                <i class="bi bi-file-earmark-text-fill fs-1 text-white-50"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Review -->
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">{{ pending }}</h2>
+                    <span class="small text-muted">Pending Review</span>
+                </div>
+                <i class="bi bi-clock-history fs-1 text-secondary"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resolved Complaints -->
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="fw-bold text-success mb-1">{{ resolved }}</h2>
+                    <span class="small text-muted">Resolved Issues</span>
+                </div>
+                <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Grievances -->
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="fw-bold text-danger mb-1">{{ emergency }}</h2>
+                    <span class="small text-muted">Emergency Urgent</span>
+                </div>
+                <i class="bi bi-exclamation-triangle-fill fs-1 text-danger"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary stat row -->
+<div class="row g-3 mb-4">
+    <!-- In Progress -->
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-3 text-center">
+            <h4 class="fw-bold text-primary mb-1">{{ in_progress }}</h4>
+            <span class="small text-muted">In Progress</span>
+        </div>
+    </div>
+    <!-- Assigned -->
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-3 text-center">
+            <h4 class="fw-bold text-info mb-1">{{ assigned }}</h4>
+            <span class="small text-muted">Assigned Tasks</span>
+        </div>
+    </div>
+    <!-- Reopened -->
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-3 text-center">
+            <h4 class="fw-bold text-warning mb-1">{{ reopened }}</h4>
+            <span class="small text-muted">Reopened Complaints</span>
+        </div>
+    </div>
+    <!-- Avg Resolution Time -->
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-3 text-center">
+            <h4 class="fw-bold text-dark mb-1">{{ avg_hours }} hrs</h4>
+            <span class="small text-muted">Avg Resolution Time</span>
+        </div>
+    </div>
+</div>
+
+<!-- Action card to view directory -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4 bg-white d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+            <h5 class="fw-bold text-dark mb-1">Grievance Directory Registry</h5>
+            <p class="text-muted small mb-0">Search, filter, update actions, assign staff agents, or generate PDF/Excel reports of college complaints.</p>
+        </div>
+        <a href="{% url 'complaint_list' %}" class="btn btn-dark rounded-pill px-4">
+            <i class="bi bi-folder2-open me-1"></i> Open Complaints Log
+        </a>
+    </div>
+</div>
+
+<!-- Charts Grid Dashboard -->
+<div class="row g-4">
+    <!-- Category distribution Chart -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+            <div class="card-header bg-transparent py-3 border-0">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-tag-fill me-1"></i> Complaints by Category</h6>
+            </div>
+            <div class="card-body" style="height: 320px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Status distribution Chart -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+            <div class="card-header bg-transparent py-3 border-0">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bar-chart-fill me-1"></i> Complaint Status Split</h6>
+            </div>
+            <div class="card-body" style="height: 320px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly trends Chart -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+            <div class="card-header bg-transparent py-3 border-0">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-graph-up me-1"></i> Monthly Complaint Trends</h6>
+            </div>
+            <div class="card-body" style="height: 320px;">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department-wise counts Chart -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+            <div class="card-header bg-transparent py-3 border-0">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-building me-1"></i> Department Complaint Volumes</h6>
+            </div>
+            <div class="card-body" style="height: 320px;">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Load Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Category Chart
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ category_labels|safe }},
+                datasets: [{
+                    data: {{ category_counts|safe }},
+                    backgroundColor: [
+                        '#0f766e', '#0d9488', '#2dd4bf', '#99f6e4', 
+                        '#3b82f6', '#60a5fa', '#93c5fd', 
+                        '#f59e0b', '#fbbf24', '#f87171', '#fca5a5', '#e2e8f0'
+                    ],
+                    borderWidth: 1.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            boxWidth: 12,
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Status Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ status_labels|safe }},
+                datasets: [{
+                    label: 'Complaints',
+                    data: {{ status_counts|safe }},
+                    backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 3. Trend Chart (Line Chart)
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: {{ monthly_labels|safe }},
+                datasets: [{
+                    label: 'Monthly Grievances',
+                    data: {{ monthly_counts|safe }},
+                    borderColor: '#0f766e',
+                    backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#0f766e'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 4. Department Chart
+        const deptCtx = document.getElementById('deptChart').getContext('2d');
+        new Chart(deptCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ dept_labels|safe }},
+                datasets: [{
+                    data: {{ dept_counts|safe }},
+                    backgroundColor: 'rgba(13, 148, 136, 0.6)',
+                    borderColor: 'rgba(13, 148, 136, 1)',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+</script>
+{% endblock %}

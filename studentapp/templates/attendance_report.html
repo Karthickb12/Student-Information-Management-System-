@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report | SMS{% endblock %}
+{% block heading %}Attendance Statistics Report{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Overall Student Attendance Summary</h5>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Total Marking Periods</th>
+                            <th>Present Count</th>
+                            <th>Attendance Percentage</th>
+                            <th>Status Badge</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if attendance_data %}
+                            {% for student in attendance_data %}
+                                <tr>
+                                    <td><strong class="text-dark">{{ student.name }}</strong></td>
+                                    <td>{{ student.total_attendance }}</td>
+                                    <td>{{ student.present_count }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <strong>{{ student.attendance_percentage }}%</strong>
+                                            <div class="progress flex-grow-1" style="height: 6px; max-width: 150px;">
+                                                <div class="progress-bar {% if student.attendance_percentage >= 75 %}bg-success{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ student.attendance_percentage }}%"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if student.attendance_percentage >= 75 %}
+                                            <span class="status-pill status-present">Satisfactory</span>
+                                        {% else %}
+                                            <span class="status-pill status-absent">Low Attendance</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">No attendance data marked in the system.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

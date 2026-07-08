@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Notifications Inbox | SMS{% endblock %}
+{% block heading %}Notifications{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Notifications Inbox</h5>
+            
+            {% if notifications %}
+                <div class="list-group list-group-flush">
+                    {% for notif in notifications %}
+                        <div class="list-group-item px-0 py-3 bg-transparent border-0 border-bottom border-light-subtle d-flex justify-content-between align-items-center gap-3 {% if not notif.is_read %}fw-semibold{% endif %}">
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if notif.notification_type == 'low_attendance' %}
+                                        <span class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Attendance Alert</span>
+                                    {% elif notif.notification_type == 'assignment_due' %}
+                                        <span class="text-warning"><i class="bi bi-file-earmark-exclamation-fill"></i> Assignment Alert</span>
+                                    {% elif notif.notification_type == 'new_notice' %}
+                                        <span class="text-info"><i class="bi bi-megaphone-fill"></i> New Announcement</span>
+                                    {% else %}
+                                        <span class="text-success"><i class="bi bi-bell-fill"></i> Update</span>
+                                    {% endif %}
+                                    <span class="text-muted" style="font-size: 11px;">{{ notif.created_at|date:"M d, Y h:i A" }}</span>
+                                </div>
+                                <div class="text-muted small mt-2">{{ notif.message }}</div>
+                            </div>
+                            
+                            {% if not notif.is_read %}
+                                <form action="{% url 'mark_notification_read' notif.id %}" method="POST" class="no-loader">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1">
+                                        <i class="bi bi-check-lg"></i> Mark Read
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill">Read</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-bell-slash text-muted fs-1 mb-2 d-block"></i>
+                    <p class="text-muted">No notifications in your inbox.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

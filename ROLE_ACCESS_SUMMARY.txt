@@ -1,0 +1,82 @@
+Role Access Summary for Student Management System
+
+1. Student
+- Can access:
+  - `/login/` (login page)
+  - `/logout/` (logout)
+  - `/student-dashboard/` (their own dashboard)
+  - Their own profile details:
+    - name
+    - roll number
+    - email
+    - department
+- Cannot access:
+  - `/teacher-dashboard/`
+  - `/admin-dashboard/`
+  - Editing student records via `/edit-student/<student_id>/`
+  - Editing teacher records via `/edit-teacher/<teacher_id>/`
+  - Deleting students via `/delete-student/<student_id>/`
+  - Viewing all students or all teachers
+  - Any admin-only or teacher-only functionality
+- Notes:
+  - The user must have a linked `Student` profile record.
+  - If they do not, login with role `student` will fail with "No student profile found." 
+
+2. Teacher
+- Can access:
+  - `/login/`
+  - `/logout/`
+  - `/teacher-dashboard/`
+  - Their own profile details:
+    - name
+    - subject
+    - department
+    - email
+  - A complete list of all students and their details
+  - Editing student details via `/edit-student/<student_id>/`
+- Cannot access:
+  - `/student-dashboard/`
+  - `/admin-dashboard/`
+  - Editing teacher records via `/edit-teacher/<teacher_id>/`
+  - Admin-only student deletion via `/delete-student/<student_id>/`
+  - Viewing all teachers in the admin-style dashboard
+- Notes:
+  - The user must have a linked `Teacher` profile record.
+  - If they do not, login with role `teacher` will fail with "No teacher profile found." 
+
+3. Admin
+- Can access:
+  - `/login/`
+  - `/logout/`
+  - `/admin-dashboard/`
+  - Their own profile details
+  - View all students in a table
+  - View all teachers in a table
+  - See statistics for total students and total teachers
+  - Edit student details via `/edit-student/<student_id>/`
+  - Edit teacher details via `/edit-teacher/<teacher_id>/`
+  - Delete students via `/delete-student/<student_id>/`
+- Cannot access:
+  - `/student-dashboard/`
+  - `/teacher-dashboard/`
+- Notes:
+  - The user must have a linked `Admin` profile record.
+  - If they do not, login with role `admin` will fail with "No admin profile found." 
+
+4. Guest / Not Logged In
+- Can access:
+  - `/login/`
+  - `/` (index page)
+  - `/students/` (home page listing students and simple add/delete on landing page if available)
+- Cannot access:
+  - Any dashboard routes (`/student-dashboard/`, `/teacher-dashboard/`, `/admin-dashboard/`)
+  - `/logout/`
+  - Profile editing or role-based actions
+- Notes:
+  - Dashboard routes require login and redirect to `/login/` if unauthenticated.
+
+5. General Behavior
+- Login is role-based. The system authenticates credentials and then checks whether the user has the specific profile for the selected role.
+- Role selection is required at login time.
+- The code uses `Student.objects.get(user=request.user)`, `Teacher.objects.get(user=request.user)`, and `Admin.objects.get(user=request.user)` to validate access.
+- Unauthorized access attempts to role-specific dashboards redirect to `/login/`.

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Review Leaves | SMS{% endblock %}
+{% block heading %}Review Leave Requests{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Absence Requests Dashboard</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Roll Number</th>
+                            <th>Department</th>
+                            <th>Dates requested</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if leaves %}
+                            {% for leave in leaves %}
+                                <tr>
+                                    <td><strong class="text-dark">{{ leave.student.name }}</strong></td>
+                                    <td><span class="badge bg-secondary-subtle text-secondary">{{ leave.student.roll_number }}</span></td>
+                                    <td>{{ leave.student.department.code }}</td>
+                                    <td><strong>{{ leave.start_date }}</strong> to <strong>{{ leave.end_date }}</strong></td>
+                                    <td><span class="small" title="{{ leave.reason }}">{{ leave.reason }}</span></td>
+                                    <td>
+                                        <span class="status-pill {% if leave.status == 'approved' %}status-present{% elif leave.status == 'rejected' %}status-absent{% else %}status-leave{% endif %}">
+                                            {{ leave.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if leave.status == 'pending' %}
+                                            <div class="d-flex gap-2">
+                                                <a href="{% url 'review_leave' leave.id 'approve' %}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-check-circle"></i> Approve</a>
+                                                <a href="{% url 'review_leave' leave.id 'reject' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-x-circle"></i> Reject</a>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted small">Reviewed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">No leave requests found.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

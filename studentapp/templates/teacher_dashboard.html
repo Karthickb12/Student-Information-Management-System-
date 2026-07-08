@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard | SMS{% endblock %}
+{% block heading %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Department students card -->
+    <div class="col-md-3">
+        <div class="premium-card d-flex align-items-center gap-3">
+            <div class="bg-primary-subtle text-primary p-3 rounded-3 fs-3">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <h6 class="text-muted mb-1">Students</h6>
+                <h3 class="mb-0 fw-bold">{{ students_count }}</h3>
+                <small class="text-muted">In Department</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Subjects card -->
+    <div class="col-md-3">
+        <div class="premium-card d-flex align-items-center gap-3">
+            <div class="bg-success-subtle text-success p-3 rounded-3 fs-3">
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <div>
+                <h6 class="text-muted mb-1">Assigned Subjects</h6>
+                <h3 class="mb-0 fw-bold">{{ assigned_subjects_count }}</h3>
+                <small class="text-muted">Curriculum classes</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Assignments card -->
+    <div class="col-md-3">
+        <div class="premium-card d-flex align-items-center gap-3">
+            <div class="bg-info-subtle text-info p-3 rounded-3 fs-3">
+                <i class="bi bi-file-earmark-arrow-up-fill"></i>
+            </div>
+            <div>
+                <h6 class="text-muted mb-1">Assignments</h6>
+                <h3 class="mb-0 fw-bold">{{ assignments_count }}</h3>
+                <small class="text-muted">Total uploaded</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending leaves card -->
+    <div class="col-md-3">
+        <div class="premium-card d-flex align-items-center gap-3">
+            <div class="bg-warning-subtle text-warning p-3 rounded-3 fs-3">
+                <i class="bi bi-envelope-exclamation-fill"></i>
+            </div>
+            <div>
+                <h6 class="text-muted mb-1">Pending Leaves</h6>
+                <h3 class="mb-0 fw-bold">{{ pending_leaves_count }}</h3>
+                <small class="text-muted">Requires review</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile summary details -->
+    <div class="col-md-6">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Teacher Profile Details</h5>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                {% if teacher.profile_photo %}
+                    <img src="{{ teacher.profile_photo.url }}" class="profile-large">
+                {% else %}
+                    <div class="bg-secondary text-white rounded-circle text-center d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; font-size: 40px; font-weight: bold;">
+                        {{ teacher.name|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+                <div>
+                    <h4 class="fw-bold mb-1">{{ teacher.name }}</h4>
+                    <p class="text-muted mb-1"><i class="bi bi-building"></i> Department: {{ teacher.department.name|default:"General" }}</p>
+                    <span class="badge bg-secondary">Specialty: {{ teacher.subject }}</span>
+                </div>
+            </div>
+            <table class="table table-borderless align-middle text-muted">
+                <tr>
+                    <td><strong>Email Address:</strong></td>
+                    <td class="text-dark">{{ teacher.email }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Phone Contact:</strong></td>
+                    <td class="text-dark">{{ teacher.phone|default:"Not Provided" }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Address:</strong></td>
+                    <td class="text-dark">{{ teacher.address|default:"Not Provided" }}</td>
+                </tr>
+            </table>
+            <div class="mt-3">
+                <a href="{% url 'profile' %}" class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-pencil-square"></i> Edit Details</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick action shortcuts -->
+    <div class="col-md-6">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Quick Operations Portal</h5>
+            <div class="row g-3">
+                <div class="col-6">
+                    <a href="{% url 'teacher_students' %}" class="btn btn-light w-100 p-4 border border-light-subtle rounded-3 text-start d-block">
+                        <i class="bi bi-people-fill text-primary fs-3 d-block mb-2"></i>
+                        <span class="fw-bold d-block">Student Database</span>
+                        <small class="text-muted">Search & edit student profiles</small>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'teacher_attendance' %}" class="btn btn-light w-100 p-4 border border-light-subtle rounded-3 text-start d-block">
+                        <i class="bi bi-calendar-check-fill text-success fs-3 d-block mb-2"></i>
+                        <span class="fw-bold d-block">Mark Attendance</span>
+                        <small class="text-muted">Submit class attendance</small>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'teacher_marks' %}" class="btn btn-light w-100 p-4 border border-light-subtle rounded-3 text-start d-block">
+                        <i class="bi bi-journal-bookmark-fill text-info fs-3 d-block mb-2"></i>
+                        <span class="fw-bold d-block">Input Marks</span>
+                        <small class="text-muted">Add exam mark scores</small>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'manage_assignments' %}" class="btn btn-light w-100 p-4 border border-light-subtle rounded-3 text-start d-block">
+                        <i class="bi bi-file-earmark-arrow-up-fill text-warning fs-3 d-block mb-2"></i>
+                        <span class="fw-bold d-block">Upload Assignment</span>
+                        <small class="text-muted">Assign work to students</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

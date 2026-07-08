@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | SMS{% endblock %}
+{% block heading %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Profile picture display and role stats -->
+    <div class="col-md-4">
+        <div class="premium-card text-center">
+            <div class="position-relative d-inline-block mb-4">
+                {% if student and student.profile_photo %}
+                    <img src="{{ student.profile_photo.url }}" class="profile-large">
+                {% elif teacher and teacher.profile_photo %}
+                    <img src="{{ teacher.profile_photo.url }}" class="profile-large">
+                {% elif admin and admin.profile_photo %}
+                    <img src="{{ admin.profile_photo.url }}" class="profile-large">
+                {% else %}
+                    <div class="bg-secondary text-white rounded-circle text-center d-flex align-items-center justify-content-center mx-auto" style="width: 150px; height: 150px; font-size: 50px; font-weight: bold;">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            <h4 class="fw-bold mb-1">{{ request.user.username }}</h4>
+            <p class="text-muted">
+                {% if student %}Student Profile
+                {% elif teacher %}Teacher Profile
+                {% elif admin %}Administrator Profile
+                {% endif %}
+            </p>
+            
+            <hr class="my-4 border-light-subtle">
+            
+            <div class="d-grid gap-2">
+                <a href="{% url 'change_password' %}" class="btn btn-outline-warning rounded-pill py-2"><i class="bi bi-key-fill"></i> Change Account Password</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profile details update form -->
+    <div class="col-md-8">
+        <div class="premium-card">
+            <h5 class="fw-bold mb-4">Update Contact & Profile Information</h5>
+            
+            <form action="{% url 'profile' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Display read-only system info -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Account Name</label>
+                        <input type="text" class="form-control" value="{% if student %}{{ student.name }}{% elif teacher %}{{ teacher.name }}{% elif admin %}{{ admin.name }}{% endif %}" readonly disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Email Address</label>
+                        <input type="text" class="form-control" value="{% if student %}{{ student.email }}{% elif teacher %}{{ teacher.email }}{% elif admin %}{{ admin.email }}{% endif %}" readonly disabled>
+                    </div>
+                </div>
+
+                {% if student %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Roll Number</label>
+                            <input type="text" class="form-control" value="{{ student.roll_number }}" readonly disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Academic Department</label>
+                            <input type="text" class="form-control" value="{{ student.department.name }}" readonly disabled>
+                        </div>
+                    </div>
+                {% elif teacher %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Specialized Subject</label>
+                            <input type="text" class="form-control" value="{{ teacher.subject }}" readonly disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Department</label>
+                            <input type="text" class="form-control" value="{{ teacher.department.name }}" readonly disabled>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <hr class="my-4 border-light-subtle">
+                
+                <!-- Render editable fields -->
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text text-muted">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill"><i class="bi bi-save"></i> Save Profile Details</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
